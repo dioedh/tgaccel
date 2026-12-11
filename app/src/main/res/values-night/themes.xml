@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ProxyParser" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/brand_night</item>
+        <item name="colorOnPrimary">#10202E</item>
+        <item name="colorPrimaryContainer">#1B2A3A</item>
+        <item name="colorOnPrimaryContainer">#CFE2F3</item>
+
+        <item name="colorSecondary">@color/text_secondary_night</item>
+        <item name="colorOnSecondary">#111315</item>
+        <item name="colorSecondaryContainer">@color/panel_night</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary_night</item>
+
+        <item name="colorSurface">@color/bg_night</item>
+        <item name="colorOnSurface">@color/text_primary_night</item>
+        <item name="colorSurfaceVariant">@color/panel_night</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_night</item>
+        <item name="colorOutline">@color/divider_night</item>
+
+        <item name="colorError">#E2736A</item>
+        <item name="colorOnError">#2A0B08</item>
+
+        <item name="android:statusBarColor">@color/bg_night</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/bg_night</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

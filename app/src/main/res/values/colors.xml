@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主色：克制的钢蓝，只用于主操作 -->
+    <color name="brand">#34658F</color>
+    <color name="brand_dark">#2B5578</color>
+
+    <!-- 背景层 -->
+    <color name="bg">#F3F0EA</color>
+    <color name="panel">#FBF9F5</color>
+    <color name="divider">#E1DBD1</color>
+
+    <!-- 文字 -->
+    <color name="text_primary">#232019</color>
+    <color name="text_secondary">#726B60</color>
+
+    <!-- 状态 -->
+    <color name="state_ok">#3E9B63</color>
+    <color name="state_warn">#C9822B</color>
+    <color name="state_bad">#D9483B</color>
+
+    <!-- 夜间 -->
+    <color name="bg_night">#111315</color>
+    <color name="panel_night">#191C20</color>
+    <color name="divider_night">#272B31</color>
+    <color name="text_primary_night">#E7EAEE</color>
+    <color name="text_secondary_night">#98A0A9</color>
+    <color name="brand_night">#7FA9D4</color>
+</resources>
