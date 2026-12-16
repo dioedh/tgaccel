@@ -38,21 +38,34 @@ object ProxyManager {
     /** 内置订阅源快照，供主页列表展示 */
     fun builtinSources(): List<String> = SOURCES
 
-    suspend fun fetchAllSources(onProgress: (sourceIndex: Int, total: Int, count: Int) -> Unit): List<String> {
+    /** 给订阅源一个可读短名，方便进度条上显示当前在抓哪一个 */
+    fun sourceLabel(url: String): String {
+        return when {
+            url.contains("proxy_ru") -> "Kort0881 俄语源"
+            url.contains("proxy_eu") -> "Kort0881 欧洲源"
+            url.contains("Surfboardv2ray") -> "Surfboardv2ray 已测列表"
+            url.contains("SoliSpirit") -> "SoliSpirit MTProto 列表"
+            url.contains("VestraNet") -> "VestraNet 节点"
+            else -> runCatching { Uri.parse(url).host ?: url }.getOrDefault(url)
+        }
+    }
+
+    suspend fun fetchAllSources(onProgress: (sourceIndex: Int, total: Int, count: Int, label: String) -> Unit): List<String> {
         return withContext(Dispatchers.IO) {
             val allProxies = mutableListOf<String>()
             val sources = SOURCES.filter { it !in disabledBuiltin } + extraSources
             val totalSources = sources.size
 
             sources.forEachIndexed { index, url ->
+                val label = sourceLabel(url)
                 try {
                     val proxies = fetchProxies(url)
                     allProxies.addAll(proxies)
                     lastStats[url] = proxies.size
-                    onProgress(index + 1, totalSources, proxies.size)
+                    onProgress(index + 1, totalSources, proxies.size, label)
                 } catch (_: Exception) {
                     lastStats[url] = -1
-                    onProgress(index + 1, totalSources, 0)
+                    onProgress(index + 1, totalSources, 0, label)
                 }
             }
 

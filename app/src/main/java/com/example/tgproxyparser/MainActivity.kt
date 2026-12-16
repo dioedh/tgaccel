@@ -1,30 +1,19 @@
 package com.example.tgproxyparser
 
 import android.content.Intent
-import android.graphics.Color
-import android.text.TextUtils
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.widget.SwitchCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.example.tgproxyparser.updater.UpdateChecker
 import com.example.tgproxyparser.updater.GitHubRelease
 import kotlinx.coroutines.*
 import okhttp3.OkHttpClient
-import java.io.IOException
-import java.net.Socket
 
 class MainActivity : AppCompatActivity() {
 

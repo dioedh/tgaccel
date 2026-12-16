@@ -124,20 +124,21 @@ class TdLibCheckActivity : AppCompatActivity() {
         scope.launch {
             try {
                 // Подготовка TDLib
-                updateStatus("正在准备 TDLib...", 0, 0)
+                updateStatus("正在准备 TDLib 检测环境...", 0, 0)
                 prepareSearch()
 
                 if (isCancelled) return@launch
 
                 // Сбор прокси
-                updateStatus("正在从全部来源收集代理...", 0, 0)
+                updateStatus("正在抓取全部订阅源...", 0, 0)
 
-                val allProxies = ProxyManager.fetchAllSources { sourceIndex, total, count ->
+                val allProxies = ProxyManager.fetchAllSources { sourceIndex, total, count, label ->
                     updateStatus(
-                        "正在加载第 $sourceIndex 个来源，共 $total 个...",
+                        "正在抓取来源 $sourceIndex/$total：$label",
                         sourceIndex,
                         total,
-                        count
+                        count,
+                        "本批"
                     )
                 }
 
@@ -151,7 +152,7 @@ class TdLibCheckActivity : AppCompatActivity() {
                 }
 
                 // Дедупликация
-                updateStatus("正在去重...", 0, allProxies.size)
+                updateStatus("正在对节点去重...", 0, allProxies.size)
                 val uniqueProxies = ProxyManager.deduplicateProxies(allProxies)
 
                 if (isCancelled) return@launch
@@ -178,15 +179,15 @@ class TdLibCheckActivity : AppCompatActivity() {
                 }
 
                 updateStatus(
-                    "找到 ${filteredProxies.size} 条 ee 密钥代理...",
+                    "筛选出 ${filteredProxies.size} 条 ee 密钥节点...",
                     0,
                     filteredProxies.size
                 )
 
                 // Предпроверка Socket
-                updateStatus("快速预检...", 0, filteredProxies.size)
+                updateStatus("端口连通预检...", 0, filteredProxies.size)
                 val socketAliveProxies = filterWithSocket(filteredProxies) { processed, total ->
-                    updateStatus("预检中...", processed, total)
+                    updateStatus("端口连通预检：已处理 $processed/$total", processed, total)
                 }
 
                 if (isCancelled) return@launch
@@ -200,14 +201,14 @@ class TdLibCheckActivity : AppCompatActivity() {
 
                 // TDLib проверка
                 updateStatus(
-                    "MTProto 检测（TDLib，${socketAliveProxies.size} 条代理）...",
+                    "MTProto 握手检测（TDLib，${socketAliveProxies.size} 条节点）...",
                     0,
                     socketAliveProxies.size
                 )
 
                 val workingProxies = checkProxiesWithTDLib(socketAliveProxies) { processed, total, working ->
                     updateStatus(
-                        "MTProto 检测...",
+                        "MTProto 握手检测：已检测 $processed/$total，可用 $working",
                         processed,
                         total,
                         working
@@ -247,13 +248,13 @@ class TdLibCheckActivity : AppCompatActivity() {
                 }
 
                 // Подготовка TDLib
-                updateStatus("正在准备 TDLib...", 0, 0)
+                updateStatus("正在准备 TDLib 检测环境...", 0, 0)
                 prepareSearch()
 
                 if (isCancelled) return@launch
 
                 // Чтение файла
-                updateStatus("正在读取文件...", 0, 0)
+                updateStatus("正在读取本地文件...", 0, 0)
 
                 val proxiesFromFile = ProxyManager.loadProxiesFromFile(contentResolver, uri)
 
@@ -279,15 +280,15 @@ class TdLibCheckActivity : AppCompatActivity() {
                 }
 
                 updateStatus(
-                    "找到 ${filteredProxies.size} 条 ee 密钥代理...",
+                    "筛选出 ${filteredProxies.size} 条 ee 密钥节点...",
                     0,
                     filteredProxies.size
                 )
 
                 // Предпроверка Socket
-                updateStatus("快速预检...", 0, filteredProxies.size)
+                updateStatus("端口连通预检...", 0, filteredProxies.size)
                 val socketAliveProxies = filterWithSocket(filteredProxies) { processed, total ->
-                    updateStatus("预检中...", processed, total)
+                    updateStatus("端口连通预检：已处理 $processed/$total", processed, total)
                 }
 
                 if (isCancelled) return@launch
@@ -301,14 +302,14 @@ class TdLibCheckActivity : AppCompatActivity() {
 
                 // TDLib проверка
                 updateStatus(
-                    "MTProto 检测（TDLib，${socketAliveProxies.size} 条代理）...",
+                    "MTProto 握手检测（TDLib，${socketAliveProxies.size} 条节点）...",
                     0,
                     socketAliveProxies.size
                 )
 
                 val workingProxies = checkProxiesWithTDLib(socketAliveProxies) { processed, total, working ->
                     updateStatus(
-                        "MTProto 检测...",
+                        "MTProto 握手检测：已检测 $processed/$total，可用 $working",
                         processed,
                         total,
                         working
@@ -335,14 +336,15 @@ class TdLibCheckActivity : AppCompatActivity() {
     private fun saveAllProxiesToFile() {
         scope.launch {
             try {
-                updateStatus("正在加载全部来源...", 0, 0)
+                updateStatus("正在抓取全部订阅源...", 0, 0)
 
-                val allProxies = ProxyManager.fetchAllSources { sourceIndex, total, count ->
+                val allProxies = ProxyManager.fetchAllSources { sourceIndex, total, count, label ->
                     updateStatus(
-                        "正在加载第 $sourceIndex 个来源，共 $total 个...",
+                        "正在抓取来源 $sourceIndex/$total：$label",
                         sourceIndex,
                         total,
-                        count
+                        count,
+                        "本批"
                     )
                 }
 
@@ -355,7 +357,7 @@ class TdLibCheckActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                updateStatus("正在去重...", 0, allProxies.size)
+                updateStatus("正在对节点去重...", 0, allProxies.size)
 
                 val uniqueProxies = ProxyManager.deduplicateProxies(allProxies)
 
@@ -366,7 +368,7 @@ class TdLibCheckActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                updateStatus("正在保存文件...", 0, uniqueProxies.size)
+                updateStatus("正在保存节点文件...", 0, uniqueProxies.size)
 
                 val file = ProxyManager.saveProxiesToFile(uniqueProxies)
 
@@ -747,14 +749,14 @@ class TdLibCheckActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateStatus(message: String, current: Int = 0, total: Int = 0, working: Int = 0) {
+    private fun updateStatus(message: String, current: Int = 0, total: Int = 0, working: Int = 0, workingLabel: String = "可用") {
         runOnUiThread {
             tvStatus.text = message
             if (total > 0) {
                 val percent = (current * 100) / total
                 progressBar.progress = percent
                 if (working > 0) {
-                    tvCount.text = "已检测：$current / $total | 可用：$working"
+                    tvCount.text = "已检测：$current / $total | $workingLabel：$working"
                 } else {
                     tvCount.text = "已检测：$current / $total"
                 }

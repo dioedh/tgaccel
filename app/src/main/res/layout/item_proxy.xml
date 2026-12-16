@@ -24,6 +24,14 @@
             android:paddingTop="10dp"
             android:paddingBottom="10dp">
 
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkProxy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:clickable="false"
+                android:focusable="false" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

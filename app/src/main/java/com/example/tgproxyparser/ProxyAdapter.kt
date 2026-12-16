@@ -3,8 +3,7 @@ package com.example.tgproxyparser
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
+import android.util.SparseBooleanArray
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,11 +13,37 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.checkbox.MaterialCheckBox
 
 class ProxyAdapter(
     private val context: Context,
-    private val proxies: List<ProxyWithPing>
+    private val proxies: List<ProxyWithPing>,
+    private val onSelectionChanged: () -> Unit
 ) : RecyclerView.Adapter<ProxyAdapter.ProxyViewHolder>() {
+
+    private val selected = SparseBooleanArray()
+
+    fun selectedCount(): Int {
+        var n = 0
+        for (i in 0 until selected.size()) {
+            if (selected.valueAt(i)) n++
+        }
+        return n
+    }
+
+    fun selectedProxies(): List<ProxyWithPing> =
+        proxies.filterIndexed { index, _ -> selected.get(index, false) }
+
+    fun isAllSelected(): Boolean = proxies.isNotEmpty() && selectedCount() == proxies.size
+
+    fun selectAll(checked: Boolean) {
+        selected.clear()
+        if (checked) {
+            for (index in proxies.indices) selected.put(index, true)
+        }
+        notifyDataSetChanged()
+        onSelectionChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProxyViewHolder {
         val view = LayoutInflater.from(context).inflate(R.layout.item_proxy, parent, false)
@@ -26,33 +51,50 @@ class ProxyAdapter(
     }
 
     override fun onBindViewHolder(holder: ProxyViewHolder, position: Int) {
-        val proxy = proxies[position]
-        holder.bind(proxy)
+        holder.bind(position, proxies[position])
     }
 
     override fun getItemCount(): Int = proxies.size
 
     inner class ProxyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val cardView: MaterialCardView = itemView.findViewById(R.id.cardProxy)
+        private val checkBox: MaterialCheckBox = itemView.findViewById(R.id.checkProxy)
         private val tvHost: TextView = itemView.findViewById(R.id.tvHost)
         private val tvPing: TextView = itemView.findViewById(R.id.tvPing)
         private val btnCopy: MaterialButton = itemView.findViewById(R.id.btnCopy)
         private val btnConnect: MaterialButton = itemView.findViewById(R.id.btnConnect)
 
-        fun bind(proxy: ProxyWithPing) {
+        fun bind(position: Int, proxy: ProxyWithPing) {
             val proxyInfo = parseProxyUrl(proxy.url)
 
             if (proxyInfo != null) {
                 tvHost.text = "${proxyInfo.server}:${proxyInfo.port}"
                 tvPing.text = "${proxy.pingMs} ms"
 
-                // НЕ удаляем иконки - они заданы в XML
-
-                // Цвет пинга
                 when {
                     proxy.pingMs < 100 -> tvPing.setTextColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
                     proxy.pingMs < 300 -> tvPing.setTextColor(ContextCompat.getColor(context, android.R.color.holo_orange_dark))
                     else -> tvPing.setTextColor(ContextCompat.getColor(context, android.R.color.holo_red_dark))
+                }
+
+                checkBox.setOnCheckedChangeListener(null)
+                checkBox.isChecked = selected.get(position, false)
+                checkBox.setOnCheckedChangeListener { _, checked ->
+                    selected.put(position, checked)
+                    onSelectionChanged()
+                }
+
+                itemView.setOnClickListener {
+                    val pos = bindingAdapterPosition
+                    if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+                    val now = !selected.get(pos, false)
+                    selected.put(pos, now)
+                    checkBox.setOnCheckedChangeListener(null)
+                    checkBox.isChecked = now
+                    checkBox.setOnCheckedChangeListener { _, c ->
+                        selected.put(pos, c)
+                        onSelectionChanged()
+                    }
+                    onSelectionChanged()
                 }
 
                 btnCopy.setOnClickListener {
