@@ -177,9 +177,12 @@ class MainActivity : AppCompatActivity() {
                     "• 从来源加载代理列表\n" +
                     "• 同时检测最多 50 条代理\n" +
                     "• 只显示可用代理\n\n" +
+                    "导入方式：\n" +
+                    "• 无需 Root：点「复制」复制代理链接，到 Telegram 代理设置手动粘贴\n" +
+                    "• 已 Root 并启用模块：点「导入」一键写入，自动覆盖旧节点\n\n" +
                     "来源：\n" +
-                    "• Kort0881 - 伪装成俄罗斯/欧洲服务的代理\n" +
-                    "• SurfboardV2ray、SoliSpirit、VestraNet - 作者自建列表\n" +
+                    "• Kort0881 - 伪装成俄罗斯/欧洲/亚洲/美国服务的代理\n" +
+                    "• SurfboardV2ray、SoliSpirit、VestraNet、0xRadikal、10ium - 作者自建或聚合列表\n" +
                     "• TDLib 检测 - 经 TDLib 做真实 MTProto 检测\n" +
                     "ping 越小，代理越快\n\n" +
                     "合并全部来源 - 一次抓取所有订阅\n" +
@@ -233,7 +236,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateSubSummary() {
-        val custom = SubStore.readList(this, "custom_sources").size
+        val custom = SubStore.activeCustom(this).size
         val hidden = SubStore.readList(this, "hidden_builtin").size
         val total = (ProxyManager.builtinSources().size - hidden).coerceAtLeast(0) + custom
         val enabled = SubStore.prefs(this).getBoolean("sub_import_enabled", false)

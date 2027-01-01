@@ -30,6 +30,10 @@ object SubStore {
         prefs(ctx).edit().putString(key, values.distinct().joinToString("\n")).apply()
     }
 
+    /** 自定义源中剔除已进入内置清单的条目，避免老设备旧偏好重复拉取、重复计数 */
+    fun activeCustom(ctx: Context): List<String> =
+        readList(ctx, "custom_sources").filter { it !in ProxyManager.builtinSources() }
+
     fun toggle(ctx: Context, key: String, value: String, present: Boolean) {
         val list = readList(ctx, key).toMutableList()
         if (present) {
@@ -47,7 +51,7 @@ object SubStore {
             (readList(ctx, "off_builtin") + readList(ctx, "hidden_builtin")).toSet()
         ProxyManager.extraSources = if (enabled) {
             val offCustom = readList(ctx, "off_custom").toSet()
-            readList(ctx, "custom_sources").filter { it !in offCustom }
+            activeCustom(ctx).filter { it !in offCustom }
         } else {
             emptyList()
         }
@@ -123,7 +127,7 @@ class SubscriptionsActivity : AppCompatActivity() {
                 enabled = url !in offBuiltin, cOn = cOn, cVar = cVar)
         }
 
-        SubStore.readList(this, "custom_sources").forEach { url ->
+        SubStore.activeCustom(this).forEach { url ->
             addRow(title = customTitle(url), url = url, custom = true,
                 enabled = url !in offCustom, cOn = cOn, cVar = cVar)
         }
@@ -142,7 +146,7 @@ class SubscriptionsActivity : AppCompatActivity() {
             })
         }
 
-        val shown = builtinShown + SubStore.readList(this, "custom_sources").size
+        val shown = builtinShown + SubStore.activeCustom(this).size
         tvHint.text = "共 " + shown + " 个来源 · 检测时按开关合并拉取"
     }
 
@@ -235,9 +239,15 @@ class SubscriptionsActivity : AppCompatActivity() {
     private fun sourceTitle(url: String, index: Int): String = when {
         url.contains("proxy_ru") -> "Kort0881 · 俄罗斯"
         url.contains("proxy_eu") -> "Kort0881 · 欧洲"
+        url.contains("proxy_asia") -> "Kort0881 · 亚洲"
+        url.contains("proxy_us") -> "Kort0881 · 美国"
+        url.contains("proxy_all_mtproto") -> "Kort0881 · 全量"
+        url.contains("proxy_all_verified") -> "Kort0881 · 已验证"
         url.contains("Surfboardv2ray", true) -> "SurfboardV2ray"
         url.contains("SoliSpirit", true) -> "SoliSpirit"
         url.contains("VestraNet", true) -> "VestraNet"
+        url.contains("0xRadikal", true) -> "0xRadikal"
+        url.contains("10ium", true) -> "10ium"
         else -> "订阅源 " + (index + 1)
     }
 

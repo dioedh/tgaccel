@@ -217,7 +217,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="内置 5 个 · 自定义 0 个"
+                            android:text="点击管理订阅源"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="11sp" />
 

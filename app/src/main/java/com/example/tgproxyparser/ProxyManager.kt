@@ -20,10 +20,21 @@ object ProxyManager {
         "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/proxy_eu.txt",
         "https://raw.githubusercontent.com/Surfboardv2ray/TGProto/refs/heads/main/proxies-tested.txt",
         "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt",
-        "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/refs/heads/main/protocols/mtproto.txt"
+        "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/refs/heads/main/protocols/mtproto.txt",
+        "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+        "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/fast/tg.txt",
+        "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/stable/tg.txt",
+        "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/verified/tg.txt",
+        "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/faketls/tg.txt",
+        "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/proxy_asia.txt",
+        "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/proxy_us.txt",
+        "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/proxy_all_mtproto.txt",
+        "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/verified/proxy_all_verified.txt",
+        "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/verified.txt",
+        "https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/tg.txt"
     )
 
-    // ===== 订阅源扩展（主页「导入订阅」开关使用，不改动原有 SOURCES） =====
+    // ===== 订阅源扩展（主页「导入订阅」开关使用，与内置 SOURCES 分开维护） =====
     /** 用户自定义附加订阅，仅在开关打开时由 MainActivity 填充 */
     @Volatile
     var extraSources: List<String> = emptyList()
@@ -43,9 +54,15 @@ object ProxyManager {
         return when {
             url.contains("proxy_ru") -> "Kort0881 俄语源"
             url.contains("proxy_eu") -> "Kort0881 欧洲源"
+            url.contains("proxy_asia") -> "Kort0881 亚洲源"
+            url.contains("proxy_us") -> "Kort0881 美国源"
+            url.contains("proxy_all_mtproto") -> "Kort0881 全量 MTProto"
+            url.contains("proxy_all_verified") -> "Kort0881 已验证"
             url.contains("Surfboardv2ray") -> "Surfboardv2ray 已测列表"
             url.contains("SoliSpirit") -> "SoliSpirit MTProto 列表"
             url.contains("VestraNet") -> "VestraNet 节点"
+            url.contains("0xRadikal") -> "0xRadikal 合集"
+            url.contains("10ium") -> "10ium 合集"
             else -> runCatching { Uri.parse(url).host ?: url }.getOrDefault(url)
         }
     }

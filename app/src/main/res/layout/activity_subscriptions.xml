@@ -97,7 +97,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="共 5 个来源"
+                android:text="订阅源列表"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp" />
 
